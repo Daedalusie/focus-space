@@ -1,23 +1,66 @@
-const docWidths = ['680px', '960px', '100%'];
-const docWidthLabels = ['↔ Стандарт', '↔ Широко', '↔ Весь экран'];
-let currentWidthIdx = parseInt(localStorage.getItem('yonote_doc_width_idx') || '0', 10);
+let savedDocWidth = localStorage.getItem('yonote_doc_width') || '780px';
 
-function applyDocWidth() {
-    document.documentElement.style.setProperty('--doc-width', docWidths[currentWidthIdx]);
-    const btn = document.getElementById('doc-width-btn');
-    if (btn) btn.innerText = docWidthLabels[currentWidthIdx];
+function setDocWidth(val) {
+    savedDocWidth = val;
+    localStorage.setItem('yonote_doc_width', val);
+    document.documentElement.style.setProperty('--doc-width', val);
+    document.querySelectorAll('.w-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.w === val);
+    });
+    setTimeout(autoResizeAllTextareas, 20);
 }
 
-function cycleDocWidth() {
-    currentWidthIdx = (currentWidthIdx + 1) % docWidths.length;
-    localStorage.setItem('yonote_doc_width_idx', currentWidthIdx.toString());
-    applyDocWidth();
+function initSheetResize() {
+    const sheet = document.getElementById('doc-sheet');
+    if (!sheet || sheet.dataset.resizeInit) return;
+    sheet.dataset.resizeInit = '1';
+
+    let draggingSide = null;
+    let startX = 0;
+    let startWidth = 0;
+
+    document.querySelectorAll('.resize-handle').forEach(handle => {
+        handle.addEventListener('mousedown', e => {
+            e.preventDefault();
+            draggingSide = handle.classList.contains('resize-left') ? 'left' : 'right';
+            startX = e.clientX;
+            startWidth = sheet.getBoundingClientRect().width;
+            handle.classList.add('dragging');
+            sheet.style.transition = 'none';
+            document.body.style.cursor = 'ew-resize';
+        });
+    });
+
+    window.addEventListener('mousemove', e => {
+        if (!draggingSide) return;
+        const delta = e.clientX - startX;
+        const dir = draggingSide === 'right' ? 1 : -1;
+        const maxW = window.innerWidth - 48;
+        const nextW = Math.min(maxW, Math.max(460, startWidth + delta * dir * 2));
+        const pxVal = Math.round(nextW) + 'px';
+        document.documentElement.style.setProperty('--doc-width', pxVal);
+        savedDocWidth = pxVal;
+        autoResizeAllTextareas();
+    });
+
+    window.addEventListener('mouseup', () => {
+        if (!draggingSide) return;
+        draggingSide = null;
+        sheet.style.transition = '';
+        document.body.style.cursor = '';
+        document.querySelectorAll('.resize-handle').forEach(h => h.classList.remove('dragging'));
+        localStorage.setItem('yonote_doc_width', savedDocWidth);
+        document.querySelectorAll('.w-pill').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.w === savedDocWidth);
+        });
+    });
 }
 
 function autoResizeAllTextareas() {
     document.querySelectorAll('#doc-blocks-container textarea').forEach(ta => {
+        if (ta.dataset.expanded === '0') return;
         ta.style.height = 'auto';
-        ta.style.height = Math.max(90, ta.scrollHeight + 4) + 'px';
+        ta.style.height = Math.max(85, ta.scrollHeight + 4) + 'px';
     });
 }
 
@@ -27,12 +70,13 @@ function toggleBlockExpand(btn) {
     if (!ta) return;
     if (ta.dataset.expanded === '1') {
         ta.dataset.expanded = '0';
-        ta.style.height = '110px';
-        btn.innerText = '⤢';
+        ta.style.height = '100px';
+        btn.innerText = 'Развернуть';
     } else {
         ta.dataset.expanded = '1';
-        ta.style.height = Math.max(140, ta.scrollHeight + 8) + 'px';
-        btn.innerText = '⤡';
+        ta.style.height = 'auto';
+        ta.style.height = Math.max(120, ta.scrollHeight + 6) + 'px';
+        btn.innerText = 'Свернуть';
     }
 }
 
@@ -44,10 +88,11 @@ function openCardDoc(cardId, fromPop = false) {
     document.getElementById('doc-stage-name').innerText = stage ? 'Этап: ' + stage.title : 'Микро-цель';
     document.getElementById('doc-done-check').checked = !!card.done;
     document.getElementById('doc-title-edit').value = card.title;
-    applyDocWidth();
+    setDocWidth(savedDocWidth);
+    initSheetResize();
     renderDocBlocks();
     document.getElementById('doc-modal').classList.add('open');
-    setTimeout(autoResizeAllTextareas, 10);
+    setTimeout(autoResizeAllTextareas, 15);
 
     if (!fromPop && typeof pushNavState === 'function') {
         pushNavState({ view: db.activeView, cardId: cardId });
@@ -104,7 +149,7 @@ function addDocBlock(type) {
     }
     save(false);
     renderDocBlocks();
-    setTimeout(autoResizeAllTextareas, 10);
+    setTimeout(autoResizeAllTextareas, 15);
 }
 
 function handleDocImage(event) {
@@ -118,12 +163,12 @@ function handleDocImage(event) {
         const img = new Image();
         img.onload = function() {
             const canvas = document.createElement('canvas');
-            const maxW = 800;
+            const maxW = 900;
             const scale = img.width > maxW ? maxW / img.width : 1;
             canvas.width = img.width * scale;
             canvas.height = img.height * scale;
             canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            card.blocks.push({ id: Date.now().toString(), type: 'image', content: canvas.toDataURL('image/jpeg', 0.72) });
+            card.blocks.push({ id: Date.now().toString(), type: 'image', content: canvas.toDataURL('image/jpeg', 0.75) });
             save(false);
             renderDocBlocks();
         };
@@ -139,9 +184,9 @@ function updateDocBlock(blockId, val, el) {
         b.content = val;
         save(false);
     }
-    if (el) {
+    if (el && el.dataset.expanded !== '0') {
         el.style.height = 'auto';
-        el.style.height = Math.max(90, el.scrollHeight + 4) + 'px';
+        el.style.height = Math.max(85, el.scrollHeight + 4) + 'px';
     }
 }
 
@@ -193,9 +238,9 @@ function renderDocBlocks() {
     cont.innerHTML = (card.blocks || []).map(b => {
         if (b.type === 'text') {
             return '<div class="content-block"><div class="block-head"><span>📝 Текст</span>' +
-                '<div class="block-actions"><button class="btn-ghost" style="padding:3px 7px;font-size:12px;" onclick="toggleBlockExpand(this)" title="Свернуть/развернуть">⤡</button>' +
+                '<div class="block-actions"><button class="btn-sub" style="padding:3px 8px;font-size:11px;" onclick="toggleBlockExpand(this)">Свернуть</button>' +
                 '<button class="del-btn" onclick="delDocBlock(\'' + b.id + '\')">✕</button></div></div>' +
-                '<textarea data-expanded="1" rows="4" placeholder="Заметки..." oninput="updateDocBlock(\'' + b.id + '\', this.value, this)">' + esc(b.content) + '</textarea></div>';
+                '<textarea data-expanded="1" rows="3" placeholder="Заметки..." oninput="updateDocBlock(\'' + b.id + '\', this.value, this)">' + esc(b.content) + '</textarea></div>';
         }
         if (b.type === 'table') {
             const rowsHtml = b.rows.map((row, rIdx) => '<tr>' + row.map((cell, cIdx) =>
@@ -207,10 +252,10 @@ function renderDocBlocks() {
         }
         if (b.type === 'code') {
             return '<div class="content-block"><div class="block-head"><span>💻 Код</span><div class="block-actions">' +
-                '<button class="btn-sub" onclick="copyDocCode(\'' + b.id + '\')">Копировать</button>' +
-                '<button class="btn-ghost" style="padding:3px 7px;font-size:12px;" onclick="toggleBlockExpand(this)" title="Свернуть/развернуть">⤡</button>' +
+                '<button class="btn-sub" style="padding:3px 8px;font-size:11px;" onclick="copyDocCode(\'' + b.id + '\')">Копировать</button>' +
+                '<button class="btn-sub" style="padding:3px 8px;font-size:11px;" onclick="toggleBlockExpand(this)">Свернуть</button>' +
                 '<button class="del-btn" onclick="delDocBlock(\'' + b.id + '\')">✕</button></div></div>' +
-                '<textarea data-expanded="1" rows="5" class="code-area" placeholder="// Код..." oninput="updateDocBlock(\'' + b.id + '\', this.value, this)">' + esc(b.content) + '</textarea></div>';
+                '<textarea data-expanded="1" rows="4" class="code-area" placeholder="// Код..." oninput="updateDocBlock(\'' + b.id + '\', this.value, this)">' + esc(b.content) + '</textarea></div>';
         }
         if (b.type === 'image') {
             return '<div class="content-block"><div class="block-head"><span>🖼️ Фото</span><button class="del-btn" onclick="delDocBlock(\'' + b.id + '\')">✕</button></div>' +

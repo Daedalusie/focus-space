@@ -87,23 +87,34 @@
         <button class="btn-ghost" onclick="closeDoc()">← На доску</button>
         <span class="doc-badge" id="doc-stage-name">Этап</span>
         <div class="doc-header-actions">
-            <button class="btn-ghost hide-mobile" id="doc-width-btn" onclick="cycleDocWidth()" title="Ширина окна документа">↔ Стандарт</button>
+            <div class="width-switcher hide-mobile" title="Ширина окна документа">
+                <button class="w-pill" data-w="680px" onclick="setDocWidth('680px')">Узко</button>
+                <button class="w-pill" data-w="980px" onclick="setDocWidth('980px')">Широко</button>
+                <button class="w-pill" data-w="100%" onclick="setDocWidth('100%')">На весь экран</button>
+            </div>
             <button class="del-btn" onclick="deleteCurrentCard()" title="Удалить">🗑️</button>
         </div>
     </div>
-    <div class="doc-modal-body">
-        <div class="doc-title-row">
-            <input type="checkbox" id="doc-done-check" onchange="toggleCurrentCardDone()">
-            <input type="text" id="doc-title-edit" class="doc-title-input" placeholder="Название микро-цели..." oninput="updateDocTitle()">
+
+    <div class="doc-scroll-area">
+        <div class="doc-sheet" id="doc-sheet">
+            <div class="resize-handle resize-left hide-mobile" title="Потяните, чтобы изменить ширину окна"></div>
+            <div class="resize-handle resize-right hide-mobile" title="Потяните, чтобы изменить ширину окна"></div>
+
+            <div class="doc-title-row">
+                <input type="checkbox" id="doc-done-check" onchange="toggleCurrentCardDone()">
+                <input type="text" id="doc-title-edit" class="doc-title-input" placeholder="Название микро-цели..." oninput="updateDocTitle()">
+            </div>
+            <div id="doc-blocks-container"></div>
         </div>
-        <div id="doc-blocks-container"></div>
-        <div class="sticky-toolbar">
-            <button class="btn-sub" onclick="addDocBlock('text')">+ 📝 Текст</button>
-            <button class="btn-sub" onclick="addDocBlock('table')">+ 📊 Таблица</button>
-            <button class="btn-sub" onclick="addDocBlock('code')">+ 💻 Код</button>
-            <label class="btn-sub">+ 🖼️ Фото<input type="file" accept="image/*" onchange="handleDocImage(event)" hidden></label>
-            <button class="btn-sub" onclick="addDocBlock('link')">+ 🔗 Ссылка</button>
-        </div>
+    </div>
+
+    <div class="sticky-toolbar">
+        <button class="btn-sub" onclick="addDocBlock('text')">+ 📝 Текст</button>
+        <button class="btn-sub" onclick="addDocBlock('table')">+ 📊 Таблица</button>
+        <button class="btn-sub" onclick="addDocBlock('code')">+ 💻 Код</button>
+        <label class="btn-sub">+ 🖼️ Фото<input type="file" accept="image/*" onchange="handleDocImage(event)" hidden></label>
+        <button class="btn-sub" onclick="addDocBlock('link')">+ 🔗 Ссылка</button>
     </div>
 </div>
 
