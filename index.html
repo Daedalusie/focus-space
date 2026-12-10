@@ -87,26 +87,21 @@
         <button class="btn-ghost" onclick="closeDoc()">← На доску</button>
         <span class="doc-badge" id="doc-stage-name">Этап</span>
         <div class="doc-header-actions">
-            <div class="width-switcher hide-mobile" title="Ширина окна документа">
-                <button class="w-pill" data-w="680px" onclick="setDocWidth('680px')">Узко</button>
-                <button class="w-pill" data-w="980px" onclick="setDocWidth('980px')">Широко</button>
+            <div class="width-switcher hide-mobile" title="Ширина блоков">
+                <button class="w-pill" data-w="720px" onclick="setDocWidth('720px')">Стандарт</button>
+                <button class="w-pill" data-w="1040px" onclick="setDocWidth('1040px')">Широко</button>
                 <button class="w-pill" data-w="100%" onclick="setDocWidth('100%')">На весь экран</button>
             </div>
             <button class="del-btn" onclick="deleteCurrentCard()" title="Удалить">🗑️</button>
         </div>
     </div>
 
-    <div class="doc-scroll-area">
-        <div class="doc-sheet" id="doc-sheet">
-            <div class="resize-handle resize-left hide-mobile" title="Потяните, чтобы изменить ширину окна"></div>
-            <div class="resize-handle resize-right hide-mobile" title="Потяните, чтобы изменить ширину окна"></div>
-
-            <div class="doc-title-row">
-                <input type="checkbox" id="doc-done-check" onchange="toggleCurrentCardDone()">
-                <input type="text" id="doc-title-edit" class="doc-title-input" placeholder="Название микро-цели..." oninput="updateDocTitle()">
-            </div>
-            <div id="doc-blocks-container"></div>
+    <div class="doc-modal-body" id="doc-modal-body">
+        <div class="doc-title-row">
+            <input type="checkbox" id="doc-done-check" onchange="toggleCurrentCardDone()">
+            <input type="text" id="doc-title-edit" class="doc-title-input" placeholder="Название микро-цели..." oninput="updateDocTitle()">
         </div>
+        <div id="doc-blocks-container"></div>
     </div>
 
     <div class="sticky-toolbar">

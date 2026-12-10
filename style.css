@@ -5,7 +5,7 @@
     --surface-2: #24242c;
     --topbar-bg: rgba(12, 12, 15, 0.82);
     --border: rgba(255, 255, 255, 0.09);
-    --border-hover: rgba(99, 102, 241, 0.5);
+    --border-hover: rgba(99, 102, 241, 0.55);
     --text: #f4f4f7;
     --muted: #8b8b99;
     --accent: #3b82f6;
@@ -18,7 +18,7 @@
     --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
     --btn-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
     --scheme: dark;
-    --doc-width: 780px;
+    --doc-width: 720px;
 }
 
 body.light-theme {
@@ -51,7 +51,6 @@ body.light-theme {
     -webkit-tap-highlight-color: transparent;
 }
 
-/* Аккуратные тонкие скроллбары */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(139, 139, 153, 0.25); border-radius: 6px; }
@@ -75,11 +74,6 @@ body {
 @keyframes modalPop {
     from { opacity: 0; transform: translateY(14px) scale(0.985); }
     to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes shimmer {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
 }
 
 .app-layout { display: flex; height: 100%; width: 100%; }
@@ -287,17 +281,15 @@ input[type="text"], input[type="date"], textarea {
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 textarea {
-    resize: vertical;
+    resize: none;
     min-height: 85px;
-    overflow-x: hidden;
+    overflow: hidden;
 }
 input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .emoji-in { width: 44px !important; text-align: center; padding: 8px !important; flex-shrink: 0; }
 .date-in { width: auto !important; color-scheme: var(--scheme); flex-shrink: 0; }
 
 .btn-accent {
-    position: relative;
-    overflow: hidden;
     background: var(--accent-grad);
     color: #fff;
     border: none;
@@ -359,7 +351,7 @@ input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px
 .doc-badge { font-size: 12px; padding: 4px 10px; border-radius: 8px; background: var(--surface-2); color: var(--muted); font-weight: 500; }
 .strike { text-decoration: line-through; color: var(--muted); }
 
-/* МОДАЛЬНОЕ ОКНО ДОКУМЕНТА (ПК + МОБИЛЬНЫЙ) */
+/* МОДАЛЬНОЕ ОКНО ДОКУМЕНТА (ТОТ САМЫЙ УДОБНЫЙ ВИД БЕЗ ЛИШНЕЙ РАМКИ ВОКРУГ ДОКУМЕНТА) */
 .doc-modal {
     display: none;
     position: fixed;
@@ -383,7 +375,6 @@ input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px
 }
 .doc-header-actions { display: flex; align-items: center; gap: 10px; }
 
-/* Выразительный переключатель ширины окна в шапке */
 .width-switcher {
     display: inline-flex;
     background: var(--bg);
@@ -406,59 +397,15 @@ input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px
 .w-pill:hover { color: var(--text); }
 .w-pill.active { background: var(--accent-soft); color: var(--accent); }
 
-/* Область прокрутки и сам "лист" документа */
-.doc-scroll-area {
+.doc-modal-body {
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 20px 24px 96px;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-}
-
-.doc-sheet {
-    position: relative;
-    width: 100%;
+    padding: 22px 24px 96px;
     max-width: var(--doc-width);
-    min-width: 420px;
-    background: var(--sidebar);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 26px 32px;
-    box-shadow: var(--shadow);
-    transition: max-width 0.15s ease;
-}
-
-/* Боковые ручки для растягивания окна мышкой в обе стороны */
-.resize-handle {
-    position: absolute;
-    top: 16px;
-    bottom: 16px;
-    width: 14px;
-    cursor: ew-resize;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 20;
-}
-.resize-left { left: -7px; }
-.resize-right { right: -7px; }
-
-.resize-handle::after {
-    content: "";
-    width: 4px;
-    height: 44px;
-    border-radius: 4px;
-    background: var(--muted);
-    opacity: 0.25;
-    transition: opacity 0.2s, height 0.2s, background 0.2s;
-}
-.resize-handle:hover::after,
-.resize-handle.dragging::after {
-    opacity: 1;
-    height: 64px;
-    background: var(--accent);
+    width: 100%;
+    margin: 0 auto;
+    transition: max-width 0.22s ease;
 }
 
 .doc-title-row { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
@@ -474,16 +421,59 @@ input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px
     padding: 6px 2px !important;
 }
 
+/* СВЕТЛО-СЕРАЯ ОБВОДКА БЛОКА, КОТОРУЮ МОЖНО ТЯНУТЬ ВО ВСЕ СТОРОНЫ */
 .content-block {
+    position: relative;
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 13px;
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
     padding: 14px;
-    margin-bottom: 14px;
+    margin: 0 auto 14px auto;
+    width: 100%;
+    max-width: 100%;
+    box-shadow: var(--shadow);
     animation: fadeSlideUp 0.2s ease both;
     transition: border-color 0.2s ease;
 }
-.content-block:hover { border-color: rgba(255, 255, 255, 0.15); }
+body.light-theme .content-block {
+    border-color: rgba(15, 23, 42, 0.15);
+}
+.content-block:hover,
+.content-block.resizing {
+    border-color: rgba(255, 255, 255, 0.34);
+}
+body.light-theme .content-block:hover,
+body.light-theme .content-block.resizing {
+    border-color: rgba(37, 99, 235, 0.45);
+}
+
+/* Ручки изменения размера обводки во все стороны (лево, право, низ, углы) */
+.b-edge { position: absolute; z-index: 15; }
+.b-edge-l { top: 10px; bottom: 10px; left: -5px; width: 10px; cursor: ew-resize; }
+.b-edge-r { top: 10px; bottom: 10px; right: -5px; width: 10px; cursor: ew-resize; }
+.b-edge-b { left: 10px; right: 10px; bottom: -5px; height: 10px; cursor: ns-resize; }
+.b-edge-bl { left: -5px; bottom: -5px; width: 14px; height: 14px; cursor: nesw-resize; }
+.b-edge-br { right: -5px; bottom: -5px; width: 14px; height: 14px; cursor: nwse-resize; }
+
+/* Видимый уголок справа снизу для наглядности */
+.b-edge-br::after {
+    content: "";
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    border-radius: 0 0 3px 0;
+    opacity: 0.55;
+    transition: opacity 0.2s, border-color 0.2s;
+}
+.content-block:hover .b-edge-br::after {
+    opacity: 1;
+    border-color: var(--accent);
+}
+
 .block-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: var(--muted); font-weight: 600; }
 .block-actions { display: flex; align-items: center; gap: 6px; }
 .code-area { font-family: monospace !important; background: var(--code-bg) !important; color: var(--code-text) !important; }
@@ -517,7 +507,6 @@ input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px
     .sidebar { position: fixed; top: 0; bottom: 0; left: 0; transform: translateX(-100%); padding-top: calc(16px + env(safe-area-inset-top)); }
     .sidebar.open { transform: translateX(0); }
     .sidebar-overlay.open { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 40; backdrop-filter: blur(2px); }
-    .hide-mobile { display: none !important; }
-    .doc-scroll-area { padding: 12px 12px 90px; }
-    .doc-sheet { min-width: 0; padding: 16px; border-radius: 14px; }
+    .hide-mobile, .b-edge { display: none !important; }
+    .doc-modal-body { padding: 14px 14px 90px; }
 }
