@@ -1,4 +1,4 @@
-let db = JSON.parse(localStorage.getItem('yonote_board_v4')) || {
+let db = JSON.parse(localStorage.getItem('focus_space_v1') || localStorage.getItem('yonote_board_v4')) || {
     goals: [],
     stages: [],
     cards: [],
@@ -14,18 +14,18 @@ function applyTheme(theme) {
     const btn = document.getElementById('theme-btn');
     if (btn) btn.innerText = isLight ? '🌙' : '☀️';
     const meta = document.getElementById('meta-theme');
-    if (meta) meta.content = isLight ? '#f3f4f6' : '#0f0f12';
+    if (meta) meta.content = isLight ? '#f3f5f8' : '#0c0c0f';
 }
 
 function toggleTheme() {
     const next = document.body.classList.contains('light-theme') ? 'dark' : 'light';
-    localStorage.setItem('yonote_theme', next);
+    localStorage.setItem('focus_space_theme', next);
     applyTheme(next);
 }
 
 function save(needRender = true) {
     try {
-        localStorage.setItem('yonote_board_v4', JSON.stringify(db));
+        localStorage.setItem('focus_space_v1', JSON.stringify(db));
         if (needRender) render();
     } catch (e) {
         alert('Память заполнена! Удалите старые фото или сохраните бэкап.');
@@ -148,7 +148,7 @@ function exportData() {
     const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'yonote-board-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.download = 'focus-space-backup-' + new Date().toISOString().slice(0, 10) + '.json';
     a.click();
 }
 
@@ -251,5 +251,5 @@ function render() {
     boardEl.appendChild(addStageBox);
 }
 
-applyTheme(localStorage.getItem('yonote_theme') || 'dark');
+applyTheme(localStorage.getItem('focus_space_theme') || localStorage.getItem('yonote_theme') || 'dark');
 render();

@@ -1,10 +1,10 @@
 {
-  "name": "Yonote Board — Цели и Этапы",
-  "short_name": "Мои Цели",
+  "name": "Focus Space — Цели и Этапы",
+  "short_name": "Focus Space",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0f0f12",
-  "theme_color": "#0f0f12",
+  "background_color": "#0c0c0f",
+  "theme_color": "#0c0c0f",
   "orientation": "any",
   "icons": [
     {
