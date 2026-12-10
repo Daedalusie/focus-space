@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" id="meta-theme" content="#0f0f12">
+    <meta name="theme-color" id="meta-theme" content="#0c0c0f">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
@@ -86,7 +86,10 @@
     <div class="doc-modal-header">
         <button class="btn-ghost" onclick="closeDoc()">← На доску</button>
         <span class="doc-badge" id="doc-stage-name">Этап</span>
-        <button class="del-btn" onclick="deleteCurrentCard()">🗑️</button>
+        <div class="doc-header-actions">
+            <button class="btn-ghost hide-mobile" id="doc-width-btn" onclick="cycleDocWidth()" title="Ширина окна документа">↔ Стандарт</button>
+            <button class="del-btn" onclick="deleteCurrentCard()" title="Удалить">🗑️</button>
+        </div>
     </div>
     <div class="doc-modal-body">
         <div class="doc-title-row">

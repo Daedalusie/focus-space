@@ -1,4 +1,42 @@
-function openCardDoc(cardId) {
+const docWidths = ['680px', '960px', '100%'];
+const docWidthLabels = ['↔ Стандарт', '↔ Широко', '↔ Весь экран'];
+let currentWidthIdx = parseInt(localStorage.getItem('yonote_doc_width_idx') || '0', 10);
+
+function applyDocWidth() {
+    document.documentElement.style.setProperty('--doc-width', docWidths[currentWidthIdx]);
+    const btn = document.getElementById('doc-width-btn');
+    if (btn) btn.innerText = docWidthLabels[currentWidthIdx];
+}
+
+function cycleDocWidth() {
+    currentWidthIdx = (currentWidthIdx + 1) % docWidths.length;
+    localStorage.setItem('yonote_doc_width_idx', currentWidthIdx.toString());
+    applyDocWidth();
+}
+
+function autoResizeAllTextareas() {
+    document.querySelectorAll('#doc-blocks-container textarea').forEach(ta => {
+        ta.style.height = 'auto';
+        ta.style.height = Math.max(90, ta.scrollHeight + 4) + 'px';
+    });
+}
+
+function toggleBlockExpand(btn) {
+    const block = btn.closest('.content-block');
+    const ta = block?.querySelector('textarea');
+    if (!ta) return;
+    if (ta.dataset.expanded === '1') {
+        ta.dataset.expanded = '0';
+        ta.style.height = '110px';
+        btn.innerText = '⤢';
+    } else {
+        ta.dataset.expanded = '1';
+        ta.style.height = Math.max(140, ta.scrollHeight + 8) + 'px';
+        btn.innerText = '⤡';
+    }
+}
+
+function openCardDoc(cardId, fromPop = false) {
     const card = db.cards.find(c => c.id === cardId);
     if (!card) return;
     activeCardId = cardId;
@@ -6,14 +44,25 @@ function openCardDoc(cardId) {
     document.getElementById('doc-stage-name').innerText = stage ? 'Этап: ' + stage.title : 'Микро-цель';
     document.getElementById('doc-done-check').checked = !!card.done;
     document.getElementById('doc-title-edit').value = card.title;
+    applyDocWidth();
     renderDocBlocks();
     document.getElementById('doc-modal').classList.add('open');
+    setTimeout(autoResizeAllTextareas, 10);
+
+    if (!fromPop && typeof pushNavState === 'function') {
+        pushNavState({ view: db.activeView, cardId: cardId });
+    }
 }
 
-function closeDoc() {
+function closeDoc(fromPop = false) {
+    if (!activeCardId) return;
     activeCardId = null;
     document.getElementById('doc-modal').classList.remove('open');
     render();
+
+    if (!fromPop && typeof pushNavState === 'function') {
+        pushNavState({ view: db.activeView, cardId: null });
+    }
 }
 
 function toggleCurrentCardDone() {
@@ -55,6 +104,7 @@ function addDocBlock(type) {
     }
     save(false);
     renderDocBlocks();
+    setTimeout(autoResizeAllTextareas, 10);
 }
 
 function handleDocImage(event) {
@@ -82,10 +132,17 @@ function handleDocImage(event) {
     reader.readAsDataURL(file);
 }
 
-function updateDocBlock(blockId, val) {
+function updateDocBlock(blockId, val, el) {
     const card = db.cards.find(c => c.id === activeCardId);
     const b = card?.blocks?.find(x => x.id === blockId);
-    if (b) { b.content = val; save(false); }
+    if (b) {
+        b.content = val;
+        save(false);
+    }
+    if (el) {
+        el.style.height = 'auto';
+        el.style.height = Math.max(90, el.scrollHeight + 4) + 'px';
+    }
 }
 
 function updateTableCell(blockId, rIdx, cIdx, val) {
@@ -135,8 +192,10 @@ function renderDocBlocks() {
 
     cont.innerHTML = (card.blocks || []).map(b => {
         if (b.type === 'text') {
-            return '<div class="content-block"><div class="block-head"><span>📝 Текст</span><button class="del-btn" onclick="delDocBlock(\'' + b.id + '\')">✕</button></div>' +
-                '<textarea rows="4" placeholder="Заметки..." oninput="updateDocBlock(\'' + b.id + '\', this.value)">' + esc(b.content) + '</textarea></div>';
+            return '<div class="content-block"><div class="block-head"><span>📝 Текст</span>' +
+                '<div class="block-actions"><button class="btn-ghost" style="padding:3px 7px;font-size:12px;" onclick="toggleBlockExpand(this)" title="Свернуть/развернуть">⤡</button>' +
+                '<button class="del-btn" onclick="delDocBlock(\'' + b.id + '\')">✕</button></div></div>' +
+                '<textarea data-expanded="1" rows="4" placeholder="Заметки..." oninput="updateDocBlock(\'' + b.id + '\', this.value, this)">' + esc(b.content) + '</textarea></div>';
         }
         if (b.type === 'table') {
             const rowsHtml = b.rows.map((row, rIdx) => '<tr>' + row.map((cell, cIdx) =>
@@ -147,8 +206,11 @@ function renderDocBlocks() {
                 '<div class="row" style="margin-top:6px;"><button class="btn-sub" onclick="addTableRow(\'' + b.id + '\')">+ Строка</button><button class="btn-sub" onclick="addTableCol(\'' + b.id + '\')">+ Столбец</button></div></div>';
         }
         if (b.type === 'code') {
-            return '<div class="content-block"><div class="block-head"><span>💻 Код</span><div><button class="btn-sub" onclick="copyDocCode(\'' + b.id + '\')" style="margin-right:6px;">Копировать</button><button class="del-btn" onclick="delDocBlock(\'' + b.id + '\')">✕</button></div></div>' +
-                '<textarea rows="5" class="code-area" placeholder="// Код..." oninput="updateDocBlock(\'' + b.id + '\', this.value)">' + esc(b.content) + '</textarea></div>';
+            return '<div class="content-block"><div class="block-head"><span>💻 Код</span><div class="block-actions">' +
+                '<button class="btn-sub" onclick="copyDocCode(\'' + b.id + '\')">Копировать</button>' +
+                '<button class="btn-ghost" style="padding:3px 7px;font-size:12px;" onclick="toggleBlockExpand(this)" title="Свернуть/развернуть">⤡</button>' +
+                '<button class="del-btn" onclick="delDocBlock(\'' + b.id + '\')">✕</button></div></div>' +
+                '<textarea data-expanded="1" rows="5" class="code-area" placeholder="// Код..." oninput="updateDocBlock(\'' + b.id + '\', this.value, this)">' + esc(b.content) + '</textarea></div>';
         }
         if (b.type === 'image') {
             return '<div class="content-block"><div class="block-head"><span>🖼️ Фото</span><button class="del-btn" onclick="delDocBlock(\'' + b.id + '\')">✕</button></div>' +

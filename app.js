@@ -7,6 +7,47 @@ let db = JSON.parse(localStorage.getItem('focus_space_v1') || localStorage.getIt
 };
 
 let activeCardId = null;
+let isNavigatingHistory = false;
+
+function pushNavState(viewId, cardId = null) {
+    if (isNavigatingHistory) return;
+    history.pushState({ view: viewId, cardId: cardId }, '');
+}
+
+window.addEventListener('popstate', function(e) {
+    isNavigatingHistory = true;
+    const state = e.state;
+
+    // Если открыт документ, закрываем его при шаге назад
+    if (!state || !state.cardId) {
+        if (activeCardId) {
+            activeCardId = null;
+            document.getElementById('doc-modal').classList.remove('open');
+        }
+    }
+
+    // Если на телефоне открыто боковое меню — закрываем его
+    const sidebar = document.getElementById('sidebar');
+    if (sidebar && sidebar.classList.contains('open')) {
+        sidebar.classList.remove('open');
+        document.getElementById('sidebar-overlay').classList.remove('open');
+    }
+
+    // Переключаем экран (цель или общие задачи)
+    if (state && state.view) {
+        db.activeView = state.view;
+        save(true);
+        if (state.cardId && typeof openCardDoc === 'function') {
+            openCardDoc(state.cardId, true);
+        }
+    } else {
+        // Если дошли до самого начала истории, ставим базовое состояние, чтобы не выкидывало с сайта
+        history.replaceState({ view: db.activeView, cardId: null }, '');
+        render();
+    }
+
+    isNavigatingHistory = false;
+});
 
 function applyTheme(theme) {
     const isLight = theme === 'light';
@@ -37,7 +78,10 @@ function toggleSidebar() {
     document.getElementById('sidebar-overlay').classList.toggle('open');
 }
 
-function selectView(viewId) {
+function selectView(viewId, skipHistory = false) {
+    if (db.activeView !== viewId && !skipHistory) {
+        pushNavState(viewId, null);
+    }
     db.activeView = viewId;
     document.getElementById('sidebar').classList.remove('open');
     document.getElementById('sidebar-overlay').classList.remove('open');
@@ -64,8 +108,8 @@ function deleteActiveGoal() {
     db.goals = db.goals.filter(g => g.id !== gId);
     db.stages = db.stages.filter(s => s.goalId !== gId);
     db.cards = db.cards.filter(c => !stageIds.includes(c.stageId));
-    db.activeView = db.goals[0]?.id || 'general';
-    save();
+    const nextView = db.goals[0]?.id || 'general';
+    selectView(nextView);
 }
 
 function addStage() {
@@ -199,7 +243,7 @@ function render() {
 
     const goal = db.goals.find(g => g.id === db.activeView);
     if (!goal) {
-        selectView('general');
+        selectView('general', true);
         return;
     }
 
@@ -250,6 +294,10 @@ function render() {
     boardEl.innerHTML = colsHtml;
     boardEl.appendChild(addStageBox);
 }
+
+// Инициализация базовой записи истории, чтобы кнопка "Назад" не выкидывала сразу со страницы
+history.replaceState({ view: db.activeView, cardId: null }, '');
+history.pushState({ view: db.activeView, cardId: null }, '');
 
 applyTheme(localStorage.getItem('focus_space_theme') || localStorage.getItem('yonote_theme') || 'dark');
 render();
